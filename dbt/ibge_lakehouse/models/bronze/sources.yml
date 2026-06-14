@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    description: "Dados brutos ingeridos via Spark das APIs do IBGE"
+    tables:
+      - name: ingestion_log
+        description: "Log de execução das ingestões"
+        columns:
+          - name: id
+            tests: [unique, not_null]
+          - name: dataset_name
+            tests: [not_null]
+          - name: status
+            tests:
+              - accepted_values:
+                  values: ['success', 'failed', 'partial']

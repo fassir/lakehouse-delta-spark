@@ -1,0 +1,113 @@
+{
+  "expectation_suite_name": "ibge_bronze_alfabetizacao",
+  "data_asset_type": null,
+  "expectations": [
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "municipio_id"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "municipio_nome"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "taxa_alfabetizacao_raw"
+      },
+      "meta": {
+        "notes": "Taxa de alfabetização (SIDRA agregado 9543, variável 1648) em formato bruto"
+      }
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "ano_referencia"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {
+        "column": "ingested_at"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "municipio_id",
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "municipio_nome",
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "ano_referencia",
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "municipio_id",
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Um registro de taxa de alfabetização por município"
+      }
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 4000,
+        "max_value": 6000
+      },
+      "meta": {
+        "notes": "Brasil possui 5.570 municípios (IBGE 2022). Margem para variações na API."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "municipio_id",
+        "regex": "^\\d{7}$",
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Código IBGE do município: 7 dígitos numéricos"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "municipio_id",
+        "type_": "StringType"
+      },
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.19",
+    "notes": {
+      "format": "markdown",
+      "content": "Suite de qualidade para a tabela bronze de alfabetização (IBGE Agregados API, agregado 9543, variável 1648). Valida schema, unicidade e nulos."
+    }
+  }
+}

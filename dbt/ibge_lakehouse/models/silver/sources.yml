@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: gold
+    schema: gold
+    description: "Dados analíticos sincronizados do Delta Lake Gold"
+    tables:
+      - name: dim_municipio
+        description: "Dimensão de municípios brasileiros com atributos geográficos e classificações"
+        columns:
+          - name: municipio_key
+            description: "Chave surrogate do município"
+            tests: [unique, not_null]
+          - name: municipio_codigo
+            description: "Código IBGE do município (7 dígitos)"
+            tests: [unique, not_null]
+      - name: fct_indicadores
+        description: "Fato de indicadores socioeconômicos por município"
+        columns:
+          - name: municipio_key
+            description: "FK para dim_municipio"
+            tests: [not_null]
+      - name: mart_ranking_uf
+        description: "Mart pré-calculado com rankings por UF"
+        columns:
+          - name: uf_sigla
+            description: "Sigla da Unidade Federativa"
+            tests: [not_null, unique]

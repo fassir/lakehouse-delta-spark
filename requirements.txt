@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────
+# requirements.txt — Python dependencies for the lakehouse pipeline
+# Pin versions for reproducibility; update with `pip-compile` as needed
+# ─────────────────────────────────────────────────────────────────
+
+# ── Apache Airflow core ───────────────────────────────────────────
+apache-airflow==2.9.3
+apache-airflow-providers-apache-spark==4.8.0
+apache-airflow-providers-postgres==5.11.0
+apache-airflow-providers-celery==3.7.0
+apache-airflow-providers-amazon==8.21.0
+
+# ── Spark / Delta Lake ────────────────────────────────────────────
+pyspark==3.5.1
+delta-spark==3.1.0
+
+# ── Data quality ──────────────────────────────────────────────────
+great-expectations==0.18.19
+
+# ── Object storage ────────────────────────────────────────────────
+boto3==1.34.0
+s3fs==2024.2.0
+
+# ── HTTP / APIs ───────────────────────────────────────────────────
+requests==2.31.0
+httpx==0.27.0
+
+# ── Data processing ───────────────────────────────────────────────
+pandas==2.1.4
+pyarrow==15.0.0
+numpy==1.26.4
+
+# ── Database ──────────────────────────────────────────────────────
+psycopg2-binary==2.9.9
+SQLAlchemy==1.4.52
+
+# ── Configuration ─────────────────────────────────────────────────
+python-dotenv==1.0.0
+
+# ── dbt ───────────────────────────────────────────────────────────
+dbt-core==1.8.7
+dbt-postgres==1.8.2
+
+# ── Utilities ─────────────────────────────────────────────────────
+tenacity==8.2.3
+loguru==0.7.2

@@ -1,0 +1,143 @@
+# ─────────────────────────────────────────────────────────────────
+# great_expectations.yml  —  GE 0.18 configuration
+# ─────────────────────────────────────────────────────────────────
+config_version: 3.0
+
+config_variables_file_path: uncommitted/config_variables.yml
+
+plugins_directory: plugins/
+
+stores:
+
+  # ── Expectation suites — stored in MinIO (S3-compatible) ───────
+  expectations_store:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleS3StoreBackend
+      bucket: ibge-checkpoints
+      prefix: great_expectations/expectations/
+      boto3_options:
+        endpoint_url: "${MINIO_ENDPOINT}"
+        aws_access_key_id: "${MINIO_ROOT_USER}"
+        aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+
+  # ── Validation results — stored in MinIO ───────────────────────
+  validations_store:
+    class_name: ValidationsStore
+    store_backend:
+      class_name: TupleS3StoreBackend
+      bucket: ibge-checkpoints
+      prefix: great_expectations/validations/
+      boto3_options:
+        endpoint_url: "${MINIO_ENDPOINT}"
+        aws_access_key_id: "${MINIO_ROOT_USER}"
+        aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+
+  # ── Checkpoint store — stored in MinIO ─────────────────────────
+  checkpoint_store:
+    class_name: CheckpointStore
+    store_backend:
+      class_name: TupleS3StoreBackend
+      bucket: ibge-checkpoints
+      prefix: great_expectations/checkpoints/
+      boto3_options:
+        endpoint_url: "${MINIO_ENDPOINT}"
+        aws_access_key_id: "${MINIO_ROOT_USER}"
+        aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+
+  # ── Evaluation parameter store ─────────────────────────────────
+  evaluation_parameter_store:
+    class_name: EvaluationParameterStore
+
+expectations_store_name: expectations_store
+validations_store_name: validations_store
+evaluation_parameter_store_name: evaluation_parameter_store
+checkpoint_store_name: checkpoint_store
+
+# ── Data Docs ──────────────────────────────────────────────────────
+data_docs_sites:
+
+  local_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: true
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+
+  s3_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: false
+    store_backend:
+      class_name: TupleS3StoreBackend
+      bucket: ibge-checkpoints
+      prefix: great_expectations/data_docs/
+      boto3_options:
+        endpoint_url: "${MINIO_ENDPOINT}"
+        aws_access_key_id: "${MINIO_ROOT_USER}"
+        aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+
+# ── Datasources ────────────────────────────────────────────────────
+datasources:
+
+  spark_datasource:
+    class_name: Datasource
+    module_name: great_expectations.datasource
+    execution_engine:
+      class_name: SparkDFExecutionEngine
+      module_name: great_expectations.execution_engine
+      spark_config:
+        spark.master: "${SPARK_MASTER_URL}"
+        spark.sql.extensions: io.delta.sql.DeltaSparkSessionExtension
+        spark.sql.catalog.spark_catalog: org.apache.spark.sql.delta.catalog.DeltaCatalog
+        spark.hadoop.fs.s3a.endpoint: "${MINIO_ENDPOINT}"
+        spark.hadoop.fs.s3a.access.key: "${MINIO_ROOT_USER}"
+        spark.hadoop.fs.s3a.secret.key: "${MINIO_ROOT_PASSWORD}"
+        spark.hadoop.fs.s3a.path.style.access: "true"
+        spark.hadoop.fs.s3a.impl: org.apache.hadoop.fs.s3a.S3AFileSystem
+    data_connectors:
+      bronze_connector:
+        class_name: InferredAssetS3DataConnector
+        module_name: great_expectations.datasource.data_connector
+        bucket: ibge-bronze
+        prefix: ""
+        boto3_options:
+          endpoint_url: "${MINIO_ENDPOINT}"
+          aws_access_key_id: "${MINIO_ROOT_USER}"
+          aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+        default_regex:
+          pattern: (.*)\\.parquet
+          group_names: ["data_asset_name"]
+      silver_connector:
+        class_name: InferredAssetS3DataConnector
+        module_name: great_expectations.datasource.data_connector
+        bucket: ibge-silver
+        prefix: ""
+        boto3_options:
+          endpoint_url: "${MINIO_ENDPOINT}"
+          aws_access_key_id: "${MINIO_ROOT_USER}"
+          aws_secret_access_key: "${MINIO_ROOT_PASSWORD}"
+        default_regex:
+          pattern: (.*)\\.parquet
+          group_names: ["data_asset_name"]
+
+  postgres_datasource:
+    class_name: Datasource
+    module_name: great_expectations.datasource
+    execution_engine:
+      class_name: SqlAlchemyExecutionEngine
+      module_name: great_expectations.execution_engine
+      connection_string: "postgresql+psycopg2://${DW_USER}:${DW_PASSWORD}@${DW_HOST}:${DW_PORT}/${DW_DB}"
+    data_connectors:
+      gold_connector:
+        class_name: InferredAssetSqlDataConnector
+        module_name: great_expectations.datasource.data_connector
+        include_schema_name: true
+        introspection_directives:
+          schema_name: gold
+
+anonymous_usage_statistics:
+  enabled: false

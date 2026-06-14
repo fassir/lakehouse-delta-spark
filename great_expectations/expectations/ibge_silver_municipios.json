@@ -1,0 +1,240 @@
+{
+  "expectation_suite_name": "ibge_silver_municipios",
+  "data_asset_type": null,
+  "expectations": [
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_codigo"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_nome"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "uf_sigla"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "uf_codigo"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "regiao_sigla"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "populacao"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "pib_total"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "pib_per_capita"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "taxa_alfabetizacao"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "porte_municipio"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "nivel_desenvolvimento"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "nivel_alfabetizacao"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "silver_processed_at"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_codigo", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_nome", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "uf_sigla", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "regiao_sigla", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "populacao",
+        "mostly": 0.99
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "pib_per_capita",
+        "mostly": 0.95
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {"column": "municipio_codigo", "mostly": 1.0},
+      "meta": {"notes": "Chave natural do município deve ser única na silver"}
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 5000,
+        "max_value": 5600
+      },
+      "meta": {
+        "notes": "Brasil possui 5.570 municípios. Margem para variações de JOIN (left join pode perder alguns)."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "municipio_codigo",
+        "regex": "^\\d{6}$",
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Na silver, o código do município deve ter exatamente 6 dígitos (após remoção do dígito verificador do SIDRA)"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "populacao",
+        "min_value": 1,
+        "max_value": 25000000,
+        "mostly": 0.99
+      },
+      "meta": {
+        "notes": "Populacao > 0 (todo município tem pelo menos 1 habitante). Máx ~25M para São Paulo."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "pib_per_capita",
+        "min_value": 0,
+        "max_value": null,
+        "mostly": 0.99
+      },
+      "meta": {"notes": "PIB per capita deve ser positivo"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "taxa_alfabetizacao",
+        "min_value": 0,
+        "max_value": 100,
+        "mostly": 0.99
+      },
+      "meta": {"notes": "Taxa de alfabetização em percentual: domínio [0, 100]"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "porte_municipio",
+        "value_set": ["Metrópole", "Grande", "Médio", "Pequeno", "Muito Pequeno"],
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "nivel_desenvolvimento",
+        "value_set": ["Alto", "Médio-Alto", "Médio", "Baixo"],
+        "mostly": 0.99
+      },
+      "meta": {"notes": "Nulos em pib_per_capita resultam em null nesta coluna — hence mostly=0.99"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "nivel_alfabetizacao",
+        "value_set": ["Excelente", "Bom", "Regular", "Baixo"],
+        "mostly": 0.95
+      },
+      "meta": {"notes": "Nulos em taxa_alfabetizacao resultam em null — hence mostly=0.95"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "regiao_sigla",
+        "value_set": ["N", "NE", "CO", "SE", "S"],
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "uf_sigla",
+        "value_set": [
+          "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO",
+          "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR",
+          "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"
+        ],
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "uf_codigo",
+        "regex": "^\\d{2}$",
+        "mostly": 1.0
+      },
+      "meta": {"notes": "Código de UF: 2 dígitos derivados dos primeiros 2 dígitos do código do município"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "porte_municipio", "mostly": 0.99},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "silver_processed_at", "mostly": 1.0},
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.19",
+    "notes": {
+      "format": "markdown",
+      "content": "Suite de qualidade RIGOROSA para a tabela silver de municípios IBGE. Valida schema completo, unicidade, nulos em colunas críticas, ranges de indicadores (população, PIB per capita, taxa de alfabetização) e domínios das colunas categóricas derivadas."
+    }
+  }
+}

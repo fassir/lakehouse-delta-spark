@@ -1,0 +1,199 @@
+{
+  "expectation_suite_name": "ibge_silver_geometries",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 5500,
+        "max_value": 5600
+      },
+      "meta": {
+        "notes": "Brasil possui 5570 municípios. Tolerância de ±70 para dados em construção."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "municipio_codigo"
+      },
+      "meta": {
+        "notes": "Código IBGE de 7 dígitos é obrigatório."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "municipio_codigo"
+      },
+      "meta": {
+        "notes": "Cada município deve aparecer exatamente uma vez."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "centroid_lon"
+      },
+      "meta": {
+        "notes": "Longitude do centróide: calculada via ST_X(ST_Centroid(geom))."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "centroid_lat"
+      },
+      "meta": {
+        "notes": "Latitude do centróide: calculada via ST_Y(ST_Centroid(geom))."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "centroid_lon",
+        "min_value": -74.0,
+        "max_value": -28.0
+      },
+      "meta": {
+        "notes": "Longitude do Brasil: ~-73.99° (extremo oeste AM) a ~-28.84° (extremo leste PB). Margem de 0.5°."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "centroid_lat",
+        "min_value": -34.0,
+        "max_value": 6.0
+      },
+      "meta": {
+        "notes": "Latitude do Brasil: ~-33.75° (extremo sul RS) a ~+5.27° (extremo norte RR). Margem de 0.5°."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "area_km2",
+        "min_value": 0.1,
+        "max_value": 180000
+      },
+      "meta": {
+        "notes": "Menor município BR: Santa Cruz de Minas-MG ~3.5 km². Maior: Altamira-PA ~159.696 km². Tolerância: 0.1 a 180.000."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "num_points",
+        "min_value": 4,
+        "max_value": 50000
+      },
+      "meta": {
+        "notes": "Polígono mínimo tem 4 pontos (triângulo fechado). Máximo observado: municípios costeiros complexos."
+      }
+    },
+    {
+      "expectation_type": "expect_column_proportion_of_unique_values_to_be_between",
+      "kwargs": {
+        "column": "municipio_codigo",
+        "min_value": 0.99,
+        "max_value": 1.0
+      },
+      "meta": {
+        "notes": "Pelo menos 99% dos códigos IBGE devem ser únicos."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "shape_complexity",
+        "value_set": ["simples", "médio", "complexo"]
+      },
+      "meta": {
+        "notes": "Classificação derivada de num_points: <100=simples, 100-499=médio, >=500=complexo."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "geom",
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Coluna de geometria PostGIS GEOMETRY(MultiPolygon, 4326) não pode ser nula."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "is_valid",
+        "mostly": 1.0
+      },
+      "meta": {
+        "notes": "Flag ST_IsValid não pode ser nula — toda geometria deve ter sido validada."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "num_polygons",
+        "min_value": 1,
+        "max_value": 200
+      },
+      "meta": {
+        "notes": "Mínimo 1 polígono. Máximo observado: municípios com muitas ilhas (ex: Maricá-RJ, Angra dos Reis-RJ)."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "area_km2",
+        "min_value": 0.1,
+        "max_value": 180000,
+        "mostly": 0.98
+      },
+      "meta": {
+        "notes": "98% dos municípios devem ter área dentro do intervalo esperado. 2% tolerado para dados históricos com geometrias legadas."
+      }
+    },
+    {
+      "expectation_type": "expect_table_columns_to_match_ordered_list",
+      "kwargs": {
+        "column_list": [
+          "municipio_codigo",
+          "municipio_nome",
+          "uf_sigla",
+          "regiao_sigla",
+          "geom",
+          "centroid",
+          "centroid_lon",
+          "centroid_lat",
+          "area_km2",
+          "perimeter_km",
+          "bbox_west",
+          "bbox_east",
+          "bbox_north",
+          "bbox_south",
+          "num_polygons",
+          "num_points",
+          "shape_complexity",
+          "is_archipelago",
+          "geojson_source",
+          "processed_at",
+          "is_valid",
+          "validation_error"
+        ]
+      },
+      "meta": {
+        "notes": "Schema da tabela silver.municipio_geometries deve corresponder exatamente."
+      }
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.19",
+    "notes": "Suite de qualidade geoespacial — coordenadas dentro do território brasileiro (SIRGAS 2000 / WGS84 SRID 4326). Tolerância de 2% para geometrias inválidas (IBGE publica ocasionalmente com pequenos erros topológicos que ST_MakeValid corrige).",
+    "data_asset_type": "Dataset",
+    "created_by": "ibge-lakehouse-geo",
+    "created_at": "2024-01-01T00:00:00Z",
+    "tags": ["geo", "postgis", "silver", "ibge", "municipios"]
+  }
+}

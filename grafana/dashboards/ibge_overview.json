@@ -1,0 +1,1091 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_IBGE_DW_POSTGRES",
+      "label": "ibge_dw_postgres",
+      "description": "PostgreSQL datasource for ibge_dw",
+      "type": "datasource",
+      "pluginId": "postgres",
+      "pluginName": "PostgreSQL"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "Bar chart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "Pie chart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "geomap",
+      "name": "Geomap",
+      "version": ""
+    }
+  ],
+  "uid": "ibge-lakehouse-overview",
+  "title": "IBGE Lakehouse — Análise Socioeconômica",
+  "description": "Dashboard analítico completo dos indicadores socioeconômicos dos 5.570 municípios brasileiros — PIB, população e alfabetização (IBGE/SIDRA). Filtros: Ano, Região, UF, Porte, Nível de Desenvolvimento, Métrica.",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "1h",
+  "timezone": "America/Sao_Paulo",
+  "tags": ["ibge", "lakehouse", "delta-lake", "brasil", "geo"],
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "liveNow": false,
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "timepicker": {
+    "hidden": true,
+    "refresh_intervals": ["1h", "6h", "1d"]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "ano",
+        "label": "Ano de Referência",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "ibge_dw_postgres"
+        },
+        "definition": "SELECT DISTINCT ano_referencia::text FROM gold.fct_indicadores ORDER BY 1 DESC",
+        "query": "SELECT DISTINCT ano_referencia::text FROM gold.fct_indicadores ORDER BY 1 DESC",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "2022",
+          "value": "2022"
+        },
+        "options": [],
+        "refresh": 1,
+        "sort": 3,
+        "hide": 0,
+        "regex": ""
+      },
+      {
+        "name": "regiao",
+        "label": "Região",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "ibge_dw_postgres"
+        },
+        "definition": "SELECT DISTINCT regiao_nome FROM gold.dim_municipio ORDER BY regiao_nome",
+        "query": "SELECT DISTINCT regiao_nome FROM gold.dim_municipio ORDER BY regiao_nome",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {},
+        "options": [],
+        "refresh": 1,
+        "sort": 1,
+        "hide": 0,
+        "regex": ""
+      },
+      {
+        "name": "uf",
+        "label": "Estado (UF)",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "ibge_dw_postgres"
+        },
+        "definition": "SELECT DISTINCT uf_sigla FROM gold.dim_municipio WHERE ($regiao = '.*' OR regiao_nome IN ($regiao)) ORDER BY uf_sigla",
+        "query": "SELECT DISTINCT uf_sigla FROM gold.dim_municipio WHERE ($regiao = '.*' OR regiao_nome IN ($regiao)) ORDER BY uf_sigla",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {},
+        "options": [],
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "regex": ""
+      },
+      {
+        "name": "porte",
+        "label": "Porte do Município",
+        "type": "custom",
+        "query": "Todos,Metrópole,Grande,Médio,Pequeno,Muito Pequeno",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Todos",
+          "value": "Todos",
+          "selected": true
+        },
+        "options": [
+          {"text": "Todos", "value": "Todos", "selected": true},
+          {"text": "Metrópole", "value": "Metrópole", "selected": false},
+          {"text": "Grande", "value": "Grande", "selected": false},
+          {"text": "Médio", "value": "Médio", "selected": false},
+          {"text": "Pequeno", "value": "Pequeno", "selected": false},
+          {"text": "Muito Pequeno", "value": "Muito Pequeno", "selected": false}
+        ],
+        "hide": 0
+      },
+      {
+        "name": "nivel_dev",
+        "label": "Nível de Desenvolvimento",
+        "type": "custom",
+        "query": "Todos,Alto,Médio-Alto,Médio,Baixo",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Todos",
+          "value": "Todos",
+          "selected": true
+        },
+        "options": [
+          {"text": "Todos", "value": "Todos", "selected": true},
+          {"text": "Alto", "value": "Alto", "selected": false},
+          {"text": "Médio-Alto", "value": "Médio-Alto", "selected": false},
+          {"text": "Médio", "value": "Médio", "selected": false},
+          {"text": "Baixo", "value": "Baixo", "selected": false}
+        ],
+        "hide": 0
+      },
+      {
+        "name": "metrica",
+        "label": "Métrica Principal",
+        "type": "custom",
+        "query": "pib_per_capita,taxa_alfabetizacao,densidade_demografica,populacao",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "PIB per Capita",
+          "value": "pib_per_capita",
+          "selected": true
+        },
+        "options": [
+          {"text": "PIB per Capita", "value": "pib_per_capita", "selected": true},
+          {"text": "Taxa de Alfabetização", "value": "taxa_alfabetizacao", "selected": false},
+          {"text": "Densidade Demográfica", "value": "densidade_demografica", "selected": false},
+          {"text": "População", "value": "populacao", "selected": false}
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 1,
+      "title": "Brasil em Números",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#2a7de1", "value": null}
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Municípios Selecionados",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(DISTINCT m.municipio_codigo)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null}
+            ]
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "População Total",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(f.populacao)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 15000},
+              {"color": "#1f9d62", "value": 35000}
+            ]
+          },
+          "unit": "currencyBRL",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "PIB per Capita Médio",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(f.pib_per_capita)::numeric, 2)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null}
+            ]
+          },
+          "unit": "short",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "PIB Total (R$ Bi)",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND((SUM(f.pib_total) / 1e9)::numeric, 1)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 70},
+              {"color": "#1f9d62", "value": 90}
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Taxa Alfabetização Média",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(f.taxa_alfabetizacao)::numeric, 1)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null}
+            ]
+          },
+          "unit": "currencyBRL",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Maior PIB per Capita",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(MAX(f.pib_per_capita)::numeric, 0)\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 8,
+      "title": "Evolução por Ano",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "currencyBRL"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 14, "x": 0, "y": 6},
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "title": "PIB per Capita Médio por Região — Evolução Histórica",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  TO_DATE(f.ano_referencia::text || '-01-01', 'YYYY-MM-DD') AS time,\n  m.regiao_nome AS metric,\n  ROUND(AVG(f.pib_per_capita)::numeric, 2) AS value\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))\nGROUP BY f.ano_referencia, m.regiao_nome\nORDER BY time, m.regiao_nome",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false}
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 9, "w": 10, "x": 14, "y": 6},
+      "id": 10,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.7,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {"mode": "single", "sort": "none"},
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 200
+      },
+      "title": "Distribuição por Porte — Ano $ano",
+      "type": "barchart",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.porte_municipio AS metric, COUNT(*) AS value\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))\nGROUP BY m.porte_municipio\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 15},
+      "id": 11,
+      "title": "Comparativo Geográfico",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null}
+            ]
+          },
+          "unit": "currencyBRL",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "id": 12,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": {}
+      },
+      "title": "PIB per Capita por Região",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.regiao_nome AS metric, ROUND(AVG(f.pib_per_capita)::numeric, 2) AS value\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\nGROUP BY m.regiao_nome\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 70},
+              {"color": "#1f9d62", "value": 90}
+            ]
+          },
+          "unit": "percent",
+          "decimals": 2,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "id": 13,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": {}
+      },
+      "title": "Alfabetização por Região",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.regiao_nome AS metric, ROUND(AVG(f.taxa_alfabetizacao)::numeric, 2) AS value\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\nGROUP BY m.regiao_nome\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 24},
+      "id": 14,
+      "title": "Rankings",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {
+            "align": "auto",
+            "cellOptions": {"type": "auto"},
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Rank PIB"},
+            "properties": [
+              {"id": "custom.width", "value": 80},
+              {"id": "custom.align", "value": "center"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "UF"},
+            "properties": [
+              {"id": "custom.width", "value": 60},
+              {"id": "custom.align", "value": "center"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Estado"},
+            "properties": [
+              {"id": "custom.width", "value": 180}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "PIB per Capita"},
+            "properties": [
+              {"id": "custom.align", "value": "right"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Alfabetização"},
+            "properties": [
+              {"id": "custom.align", "value": "right"}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 25},
+      "id": 15,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "title": "Ranking de Estados",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  m.regiao_nome AS \"Região\",\n  m.uf_sigla AS \"UF\",\n  m.uf_nome AS \"Estado\",\n  COUNT(DISTINCT m.municipio_codigo) AS \"Municípios\",\n  TO_CHAR(SUM(f.populacao), 'FM999,999,999') AS \"População\",\n  'R$ ' || TO_CHAR(ROUND(AVG(f.pib_per_capita)::numeric,0), 'FM999,999') AS \"PIB per Capita\",\n  ROUND(AVG(f.taxa_alfabetizacao)::numeric, 1) || '%' AS \"Alfabetização\",\n  RANK() OVER (ORDER BY AVG(f.pib_per_capita) DESC)::text AS \"Rank PIB\"\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))\nGROUP BY m.regiao_nome, m.uf_sigla, m.uf_nome\nORDER BY AVG(f.pib_per_capita) DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {
+            "align": "auto",
+            "cellOptions": {"type": "auto"},
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Rank"},
+            "properties": [
+              {"id": "custom.width", "value": 60},
+              {"id": "custom.align", "value": "center"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "UF"},
+            "properties": [
+              {"id": "custom.width", "value": 60},
+              {"id": "custom.align", "value": "center"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "PIB per Capita"},
+            "properties": [
+              {"id": "custom.align", "value": "right"}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 35},
+      "id": 16,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "title": "Top Municípios por $metrica",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  ROW_NUMBER() OVER (ORDER BY\n    CASE '$metrica'\n      WHEN 'pib_per_capita'        THEN f.pib_per_capita\n      WHEN 'taxa_alfabetizacao'     THEN f.taxa_alfabetizacao\n      WHEN 'populacao'              THEN f.populacao::decimal\n      WHEN 'densidade_demografica'  THEN g.densidade_demografica\n    END DESC NULLS LAST\n  ) AS \"Rank\",\n  m.municipio_nome AS \"Município\",\n  m.uf_sigla AS \"UF\",\n  m.porte_municipio AS \"Porte\",\n  ROUND(f.pib_per_capita::numeric, 0) AS \"PIB per Capita\",\n  f.populacao AS \"População\",\n  ROUND(f.taxa_alfabetizacao::numeric, 1) AS \"Alfabetização %\",\n  ROUND(g.densidade_demografica::numeric, 1) AS \"Dens. (hab/km²)\"\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nLEFT JOIN gold.mart_geo_analytics g ON m.municipio_codigo = g.municipio_codigo\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))\n  AND ($porte = 'Todos' OR m.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR m.nivel_desenvolvimento = '$nivel_dev')\nORDER BY 1\nLIMIT 25",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false}
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 35},
+      "id": 17,
+      "options": {
+        "displayLabels": ["name", "percent"],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": ["value", "percent"]
+        },
+        "pieType": "pie",
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "title": "Por Nível de Desenvolvimento",
+      "type": "piechart",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.nivel_desenvolvimento AS metric, COUNT(*) AS value\nFROM gold.fct_indicadores f\nINNER JOIN gold.dim_municipio m ON f.municipio_key = m.municipio_key\nWHERE f.ano_referencia = $ano\n  AND (('$regiao' = '.*') OR m.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR m.uf_sigla IN ($uf))\nGROUP BY m.nivel_desenvolvimento\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 45},
+      "id": 18,
+      "title": "Análise Geoespacial",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#2d6fb3", "value": null},
+              {"color": "#2bb789", "value": 20000},
+              {"color": "#e8b53a", "value": 50000},
+              {"color": "#d83a2e", "value": 100000}
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 14, "w": 24, "x": 0, "y": 46},
+      "id": 19,
+      "options": {
+        "basemap": {
+          "config": {},
+          "name": "Layer 0",
+          "type": "default"
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showDebug": false,
+          "showMeasure": false,
+          "showScale": false,
+          "showZoom": true
+        },
+        "layers": [
+          {
+            "config": {
+              "fillOpacity": 0.6,
+              "shape": "circle",
+              "showLegend": true,
+              "size": {
+                "field": "value",
+                "fixed": 3,
+                "max": 10,
+                "min": 2
+              }
+            },
+            "location": {
+              "latitude": "latitude",
+              "longitude": "longitude",
+              "mode": "coords"
+            },
+            "name": "Municípios",
+            "tooltip": true,
+            "type": "markers"
+          }
+        ],
+        "tooltip": {"mode": "details"},
+        "view": {
+          "allLayers": true,
+          "id": "coords",
+          "lat": -15.0,
+          "lon": -52.0,
+          "zoom": 4
+        }
+      },
+      "title": "Mapa — $metrica por Município",
+      "type": "geomap",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  g.centroid_lat AS latitude,\n  g.centroid_lon AS longitude,\n  g.municipio_nome AS name,\n  CASE '$metrica'\n    WHEN 'pib_per_capita'        THEN g.pib_per_capita\n    WHEN 'taxa_alfabetizacao'    THEN g.taxa_alfabetizacao\n    WHEN 'densidade_demografica' THEN g.densidade_demografica\n    WHEN 'populacao'             THEN g.populacao::decimal\n  END AS value\nFROM gold.mart_geo_analytics g\nWHERE g.centroid_lon IS NOT NULL\n  AND g.centroid_lat IS NOT NULL\n  AND (('$regiao' = '.*') OR g.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR g.uf_sigla IN ($uf))\n  AND ($porte = 'Todos' OR g.porte_municipio = '$porte')\n  AND ($nivel_dev = 'Todos' OR g.nivel_desenvolvimento = '$nivel_dev')\nORDER BY value DESC NULLS LAST",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {
+            "align": "auto",
+            "cellOptions": {"type": "auto"},
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "UF"},
+            "properties": [{"id": "custom.width", "value": 60}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Polígonos"},
+            "properties": [
+              {"id": "custom.width", "value": 90},
+              {"id": "custom.align", "value": "center"}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 60},
+      "id": 20,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "title": "Municípios com Ilhas / Arquipélagos",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  g.municipio_nome AS \"Município\",\n  g.uf_sigla AS \"UF\",\n  g.num_polygons AS \"Polígonos\",\n  g.num_points AS \"Pontos no Contorno\",\n  ROUND(g.area_km2::numeric, 0) AS \"Área (km²)\",\n  g.shape_complexity AS \"Complexidade\"\nFROM gold.dim_municipio_geo g\nWHERE g.is_archipelago = TRUE\n  AND (('$regiao' = '.*') OR g.regiao_nome IN ($regiao))\n  AND (('$uf' = '.*') OR g.uf_sigla IN ($uf))\nORDER BY g.num_polygons DESC\nLIMIT 20",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "km2"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 60},
+      "id": 21,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": {}
+      },
+      "title": "Área Total por Região (km²)",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT regiao_nome AS metric, ROUND(SUM(area_km2)::numeric, 0) AS value\nFROM gold.dim_municipio_geo\nWHERE (('$regiao' = '.*') OR regiao_nome IN ($regiao))\nGROUP BY regiao_nome\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

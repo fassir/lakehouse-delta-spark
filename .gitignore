@@ -1,0 +1,79 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# dbt
+dbt/ibge_lakehouse/target/
+dbt/ibge_lakehouse/dbt_packages/
+dbt/ibge_lakehouse/logs/
+
+# Spark JARs (downloaded at runtime)
+spark/jars/*.jar
+spark/jars/*.zip
+
+# Airflow logs
+airflow/logs/
+*.log
+
+# Great Expectations uncommitted artifacts
+great_expectations/uncommitted/
+great_expectations/checkpoints/*.yml.bak
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.classpath
+
+# Docker
+.docker/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# Grafana dashboard backups
+grafana/dashboards/*.bak

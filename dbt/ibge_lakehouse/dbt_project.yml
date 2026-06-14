@@ -1,0 +1,67 @@
+name: 'ibge_lakehouse'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ibge_lakehouse'
+
+# Paths
+model-paths:    ["models"]
+seed-paths:     ["seeds"]
+macro-paths:    ["macros"]
+analysis-paths: ["analyses"]
+test-paths:     ["tests"]
+snapshot-paths: ["snapshots"]
+docs-paths:     ["docs"]
+asset-paths:    ["assets"]
+
+target-path:    "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ── Global model configuration ────────────────────────────────────
+models:
+  ibge_lakehouse:
+
+    # Bronze — raw ingestion from IBGE APIs
+    bronze:
+      +materialized: table
+      +schema: bronze
+      +tags: ['bronze', 'raw']
+      +docs:
+        node_color: "#CD7F32"
+
+    # Silver — cleaned, typed, deduplicated
+    silver:
+      +materialized: table
+      +schema: silver
+      +tags: ['silver', 'cleaned']
+      +docs:
+        node_color: "#C0C0C0"
+
+    # Gold — business-ready aggregates exposed to Grafana
+    gold:
+      +materialized: table
+      +schema: gold
+      +tags: ['gold', 'analytics']
+      +docs:
+        node_color: "#FFD700"
+
+# ── Seeds ─────────────────────────────────────────────────────────
+seeds:
+  ibge_lakehouse:
+    +schema: bronze
+    +tags: ['seed']
+
+# ── Snapshots ─────────────────────────────────────────────────────
+snapshots:
+  ibge_lakehouse:
+    +target_schema: silver
+
+# ── Global variables ──────────────────────────────────────────────
+vars:
+  ibge_reference_year:  '2022'
+  min_population:       100
+  bronze_schema:        bronze
+  silver_schema:        silver
+  gold_schema:          gold

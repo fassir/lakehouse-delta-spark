@@ -1,0 +1,145 @@
+{
+  "expectation_suite_name": "ibge_bronze_pib",
+  "data_asset_type": null,
+  "expectations": [
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_codigo"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_nome"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "pib_total"},
+      "meta": {"notes": "PIB total do município em R$ mil (Variável SIDRA 37)"}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "pib_per_capita"},
+      "meta": {"notes": "PIB per capita do município em R$ (Variável SIDRA 543)"}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "ano_referencia"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "ingested_at"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_codigo", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_nome", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "ano_referencia", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {"column": "municipio_codigo", "mostly": 1.0},
+      "meta": {"notes": "Um registro por município após pivot de variáveis"}
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 4000,
+        "max_value": 6000
+      },
+      "meta": {
+        "notes": "Alguns municípios podem não ter dado de PIB disponível. Mínimo conservador de 4000."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "pib_total",
+        "min_value": 0,
+        "max_value": null,
+        "mostly": 0.99
+      },
+      "meta": {"notes": "PIB total deve ser positivo"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "pib_per_capita",
+        "min_value": 1000,
+        "max_value": 1000000,
+        "mostly": 0.98
+      },
+      "meta": {
+        "notes": "PIB per capita em R$. Mín 1000 (municípios mais pobres), Máx 1.000.000 (Itaipú e similares podem exceder, hence mostly=0.98)"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "ano_referencia",
+        "min_value": 2018,
+        "max_value": 2030
+      },
+      "meta": {"notes": "Ano de referência do PIB deve ser >= 2018 (dado mais antigo disponível na API)"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "municipio_codigo",
+        "regex": "^\\d{6,7}$",
+        "mostly": 1.0
+      },
+      "meta": {"notes": "Código IBGE: 6 dígitos (local) ou 7 dígitos (SIDRA com dígito verificador)"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "pib_total",
+        "mostly": 0.95
+      },
+      "meta": {"notes": "Tolerância de 5% para municípios sem dado de PIB total"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "pib_per_capita",
+        "mostly": 0.95
+      },
+      "meta": {"notes": "Tolerância de 5% para municípios sem dado de PIB per capita"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "municipio_codigo",
+        "type_": "StringType"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "ano_referencia",
+        "type_": "IntegerType"
+      },
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.19",
+    "notes": {
+      "format": "markdown",
+      "content": "Suite de qualidade para a tabela bronze de PIB municipal IBGE (SIDRA tabela 5938). Valida schema, unicidade por município, ranges de valores monetários e ano de referência."
+    }
+  }
+}

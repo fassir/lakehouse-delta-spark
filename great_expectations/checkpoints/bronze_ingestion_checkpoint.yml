@@ -1,0 +1,169 @@
+name: bronze_ingestion_checkpoint
+config_version: 1.0
+class_name: SimpleCheckpoint
+run_name_template: "%Y%m%d-%H%M%S-bronze-ingestion"
+
+# ---------------------------------------------------------------------------
+# Datasource: Spark Delta Lake via S3A (MinIO)
+# ---------------------------------------------------------------------------
+# Configuração do datasource no great_expectations.yml:
+#
+#   datasources:
+#     spark_datasource:
+#       class_name: Datasource
+#       execution_engine:
+#         class_name: SparkDFExecutionEngine
+#         force_reuse_spark_context: true
+#       data_connectors:
+#         default_inferred_data_connector_name:
+#           class_name: InferredAssetFilesystemDataConnector
+#           base_directory: /opt/bitnami/spark/checkpoints
+#           default_regex:
+#             pattern: (.*)\.parquet
+#             group_names: [data_asset_name]
+#         runtime_data_connector:
+#           class_name: RuntimeDataConnector
+#           batch_identifiers: [batch_id, run_id]
+# ---------------------------------------------------------------------------
+
+validations:
+  # -----------------------------------------------------------------------
+  # Bronze: Localidades (Municípios)
+  # -----------------------------------------------------------------------
+  - batch_request:
+      datasource_name: spark_datasource
+      data_connector_name: runtime_data_connector
+      data_asset_name: ibge_bronze_municipios
+      runtime_parameters:
+        path: "s3a://ibge-bronze/localidades/"
+      batch_identifiers:
+        batch_id: "bronze_municipios"
+        run_id: "${RUN_ID}"
+    expectation_suite_name: ibge_bronze_municipios
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: store_evaluation_params
+        action:
+          class_name: StoreEvaluationParametersAction
+      - name: update_data_docs
+        action:
+          class_name: UpdateDataDocsAction
+
+  # -----------------------------------------------------------------------
+  # Bronze: PIB Municipal
+  # -----------------------------------------------------------------------
+  - batch_request:
+      datasource_name: spark_datasource
+      data_connector_name: runtime_data_connector
+      data_asset_name: ibge_bronze_pib
+      runtime_parameters:
+        path: "s3a://ibge-bronze/pib/"
+      batch_identifiers:
+        batch_id: "bronze_pib"
+        run_id: "${RUN_ID}"
+    expectation_suite_name: ibge_bronze_pib
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: store_evaluation_params
+        action:
+          class_name: StoreEvaluationParametersAction
+      - name: update_data_docs
+        action:
+          class_name: UpdateDataDocsAction
+
+  # -----------------------------------------------------------------------
+  # Bronze: População (Censo 2022)
+  # -----------------------------------------------------------------------
+  - batch_request:
+      datasource_name: spark_datasource
+      data_connector_name: runtime_data_connector
+      data_asset_name: ibge_bronze_populacao
+      runtime_parameters:
+        path: "s3a://ibge-bronze/populacao/"
+      batch_identifiers:
+        batch_id: "bronze_populacao"
+        run_id: "${RUN_ID}"
+    expectation_suite_name: ibge_bronze_populacao
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: store_evaluation_params
+        action:
+          class_name: StoreEvaluationParametersAction
+      - name: update_data_docs
+        action:
+          class_name: UpdateDataDocsAction
+
+  # -----------------------------------------------------------------------
+  # Bronze: Alfabetização
+  # -----------------------------------------------------------------------
+  - batch_request:
+      datasource_name: spark_datasource
+      data_connector_name: runtime_data_connector
+      data_asset_name: ibge_bronze_alfabetizacao
+      runtime_parameters:
+        path: "s3a://ibge-bronze/alfabetizacao/"
+      batch_identifiers:
+        batch_id: "bronze_alfabetizacao"
+        run_id: "${RUN_ID}"
+    expectation_suite_name: ibge_bronze_alfabetizacao
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: store_evaluation_params
+        action:
+          class_name: StoreEvaluationParametersAction
+      - name: update_data_docs
+        action:
+          class_name: UpdateDataDocsAction
+
+# ---------------------------------------------------------------------------
+# Actions globais do checkpoint (executadas após todas as validações)
+# ---------------------------------------------------------------------------
+action_list:
+  - name: store_validation_result
+    action:
+      class_name: StoreValidationResultAction
+  - name: store_evaluation_params
+    action:
+      class_name: StoreEvaluationParametersAction
+  - name: update_data_docs
+    action:
+      class_name: UpdateDataDocsAction
+  - name: send_slack_notification_on_failure
+    action:
+      class_name: SlackNotificationAction
+      slack_webhook: "${SLACK_WEBHOOK_URL}"
+      notify_on: failure
+      renderer:
+        module_name: great_expectations.render.renderer.slack_renderer
+        class_name: SlackRenderer
+
+# ---------------------------------------------------------------------------
+# Configurações de armazenamento
+# ---------------------------------------------------------------------------
+evaluation_parameters: {}
+runtime_configuration: {}
+
+# ---------------------------------------------------------------------------
+# Notas de uso
+# ---------------------------------------------------------------------------
+# Para executar via Python:
+#
+#   import great_expectations as gx
+#   context = gx.get_context()
+#   result = context.run_checkpoint(
+#       checkpoint_name="bronze_ingestion_checkpoint",
+#       batch_parameters={"RUN_ID": "2024-01-15_ingestion"},
+#   )
+#   if not result["success"]:
+#       raise RuntimeError("Validação Bronze falhou!")
+#
+# Para executar via CLI:
+#   great_expectations checkpoint run bronze_ingestion_checkpoint

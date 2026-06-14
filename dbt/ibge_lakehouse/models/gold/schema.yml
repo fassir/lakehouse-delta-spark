@@ -1,0 +1,266 @@
+version: 2
+
+models:
+  - name: mart_brasil_overview
+    description: "Visão geral consolidada do Brasil com indicadores socioeconômicos nacionais agregados"
+    config:
+      materialized: table
+      schema: gold
+      tags: ['gold', 'mart']
+    columns:
+      - name: total_municipios
+        description: "Total de municípios distintos com dados disponíveis"
+        tests:
+          - not_null
+      - name: populacao_total_brasil
+        description: "Soma da população de todos os municípios brasileiros"
+        tests:
+          - not_null
+      - name: pib_per_capita_medio
+        description: "Média aritmética do PIB per capita nacional (R$)"
+        tests:
+          - not_null
+      - name: pib_total_bilhoes
+        description: "PIB total do Brasil em bilhões de reais"
+        tests:
+          - not_null
+      - name: taxa_alfabetizacao_media
+        description: "Taxa média de alfabetização nacional (%)"
+        tests:
+          - not_null
+      - name: maior_pib_per_capita
+        description: "Maior valor de PIB per capita entre todos os municípios"
+        tests:
+          - not_null
+      - name: menor_pib_per_capita
+        description: "Menor valor de PIB per capita entre todos os municípios"
+        tests:
+          - not_null
+      - name: municipio_mais_populoso
+        description: "Maior população entre todos os municípios"
+        tests:
+          - not_null
+      - name: municipio_menos_populoso
+        description: "Menor população entre municípios com população > 0"
+      - name: qtd_metropoles
+        description: "Quantidade de municípios classificados como Metrópole"
+        tests:
+          - not_null
+      - name: qtd_grandes
+        description: "Quantidade de municípios classificados como Grande"
+        tests:
+          - not_null
+      - name: qtd_medios
+        description: "Quantidade de municípios classificados como Médio"
+        tests:
+          - not_null
+      - name: qtd_pequenos
+        description: "Quantidade de municípios classificados como Pequeno"
+        tests:
+          - not_null
+      - name: qtd_muito_pequenos
+        description: "Quantidade de municípios classificados como Muito Pequeno"
+        tests:
+          - not_null
+      - name: calculated_at
+        description: "Timestamp de cálculo do snapshot"
+        tests:
+          - not_null
+
+  - name: mart_regiao_summary
+    description: "Agregações socioeconômicas por Grande Região do Brasil com rankings comparativos"
+    config:
+      materialized: table
+      schema: gold
+      tags: ['gold', 'mart']
+    columns:
+      - name: regiao_nome
+        description: "Nome da Grande Região (ex: Sudeste, Norte)"
+        tests:
+          - not_null
+          - unique
+      - name: regiao_sigla
+        description: "Sigla da Grande Região (ex: SE, N)"
+        tests:
+          - not_null
+          - unique
+          - accepted_values:
+              values: ['N', 'NE', 'CO', 'SE', 'S']
+      - name: total_municipios
+        description: "Total de municípios na região"
+        tests:
+          - not_null
+      - name: populacao_total
+        description: "Soma da população de todos os municípios da região"
+        tests:
+          - not_null
+      - name: pib_per_capita_medio
+        description: "Média aritmética do PIB per capita da região (R$)"
+        tests:
+          - not_null
+      - name: pib_total_bilhoes
+        description: "PIB total da região em bilhões de reais"
+        tests:
+          - not_null
+      - name: taxa_alfabetizacao_media
+        description: "Taxa média de alfabetização da região (%)"
+        tests:
+          - not_null
+      - name: pib_per_capita_ponderado
+        description: "PIB per capita ponderado pela população (PIB total / população total)"
+      - name: rank_pib_per_capita
+        description: "Ranking da região por PIB per capita médio (1 = maior)"
+        tests:
+          - not_null
+      - name: rank_alfabetizacao
+        description: "Ranking da região por taxa de alfabetização (1 = maior)"
+        tests:
+          - not_null
+      - name: calculated_at
+        description: "Timestamp de cálculo do snapshot"
+        tests:
+          - not_null
+
+  - name: mart_uf_summary
+    description: "Agregações socioeconômicas por Unidade Federativa com rankings nacionais e regionais"
+    config:
+      materialized: table
+      schema: gold
+      tags: ['gold', 'mart']
+    columns:
+      - name: uf_sigla
+        description: "Sigla da Unidade Federativa (ex: SP, RJ)"
+        tests:
+          - not_null
+          - unique
+      - name: uf_nome
+        description: "Nome completo da Unidade Federativa"
+        tests:
+          - not_null
+      - name: regiao_nome
+        description: "Nome da Grande Região à qual a UF pertence"
+        tests:
+          - not_null
+      - name: total_municipios
+        description: "Total de municípios na UF"
+        tests:
+          - not_null
+      - name: populacao_total
+        description: "Soma da população de todos os municípios da UF"
+        tests:
+          - not_null
+      - name: pib_per_capita_medio
+        description: "Média aritmética do PIB per capita da UF (R$)"
+        tests:
+          - not_null
+      - name: pib_total_bilhoes
+        description: "PIB total da UF em bilhões de reais"
+        tests:
+          - not_null
+      - name: taxa_alfabetizacao_media
+        description: "Taxa média de alfabetização da UF (%)"
+        tests:
+          - not_null
+      - name: maior_pib_per_capita_municipio
+        description: "Maior PIB per capita entre os municípios da UF"
+        tests:
+          - not_null
+      - name: menor_pib_per_capita_municipio
+        description: "Menor PIB per capita entre os municípios da UF"
+        tests:
+          - not_null
+      - name: rank_nacional_pib
+        description: "Ranking nacional da UF por PIB per capita médio (1 = maior)"
+        tests:
+          - not_null
+      - name: rank_nacional_populacao
+        description: "Ranking nacional da UF por população total (1 = maior)"
+        tests:
+          - not_null
+      - name: rank_nacional_alfabetizacao
+        description: "Ranking nacional da UF por taxa de alfabetização (1 = maior)"
+        tests:
+          - not_null
+      - name: rank_regional_pib
+        description: "Ranking regional da UF por PIB per capita médio dentro da mesma região"
+        tests:
+          - not_null
+      - name: calculated_at
+        description: "Timestamp de cálculo do snapshot"
+        tests:
+          - not_null
+
+  - name: mart_top_municipios
+    description: "Top 50 e Bottom 50 municípios por PIB per capita com rankings nacionais, regionais e por UF"
+    config:
+      materialized: table
+      schema: gold
+      tags: ['gold', 'mart']
+    columns:
+      - name: municipio_nome
+        description: "Nome do município"
+        tests:
+          - not_null
+      - name: municipio_codigo
+        description: "Código IBGE do município (7 dígitos)"
+        tests:
+          - not_null
+          - unique
+      - name: uf_sigla
+        description: "Sigla da UF do município"
+        tests:
+          - not_null
+      - name: regiao_nome
+        description: "Nome da Grande Região do município"
+        tests:
+          - not_null
+      - name: porte_municipio
+        description: "Classificação de porte do município"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Metrópole', 'Grande', 'Médio', 'Pequeno', 'Muito Pequeno']
+      - name: nivel_desenvolvimento
+        description: "Nível de desenvolvimento socioeconômico do município"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Alto', 'Médio-Alto', 'Médio', 'Médio-Baixo', 'Baixo']
+      - name: nivel_alfabetizacao
+        description: "Classificação do nível de alfabetização do município"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Excelente', 'Bom', 'Regular', 'Baixo']
+      - name: pib_per_capita
+        description: "PIB per capita do município em R$"
+        tests:
+          - not_null
+      - name: pib_total
+        description: "PIB total do município em R$"
+        tests:
+          - not_null
+      - name: populacao
+        description: "População do município"
+        tests:
+          - not_null
+      - name: taxa_alfabetizacao
+        description: "Taxa de alfabetização do município (%)"
+        tests:
+          - not_null
+      - name: rank_pib_nacional
+        description: "Ranking nacional por PIB per capita (1 = maior)"
+        tests:
+          - not_null
+      - name: rank_pib_regional
+        description: "Ranking regional por PIB per capita dentro da mesma região"
+        tests:
+          - not_null
+      - name: rank_pib_uf
+        description: "Ranking dentro da UF por PIB per capita"
+        tests:
+          - not_null
+      - name: rank_populacao
+        description: "Ranking nacional por população (1 = maior)"
+        tests:
+          - not_null

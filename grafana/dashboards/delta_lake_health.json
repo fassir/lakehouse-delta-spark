@@ -1,0 +1,822 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_IBGE_DW_POSTGRES",
+      "label": "ibge_dw_postgres",
+      "description": "PostgreSQL datasource for ibge_dw",
+      "type": "datasource",
+      "pluginId": "postgres",
+      "pluginName": "PostgreSQL"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    }
+  ],
+  "uid": "delta-lake-health",
+  "title": "Delta Lake — Saúde das Tabelas",
+  "description": "Monitoramento de saúde das camadas Bronze, Silver e Gold do Delta Lake IBGE. Filtros: Dataset, Status, Período.",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "5m",
+  "timezone": "America/Sao_Paulo",
+  "tags": ["delta-lake", "ibge", "health", "monitoring"],
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": ["ibge", "lakehouse"],
+      "targetBlank": true,
+      "title": "IBGE Visão Geral",
+      "tooltip": "Ir para dashboard de visão geral do Brasil",
+      "type": "dashboards",
+      "url": ""
+    }
+  ],
+  "liveNow": false,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["1m", "5m", "15m", "30m", "1h", "2h", "1d"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Dataset",
+        "type": "custom",
+        "multi": true,
+        "includeAll": true,
+        "query": "localidades,pib,populacao,alfabetizacao,geometrias",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [
+          {"text": "All", "value": "$__all", "selected": true},
+          {"text": "localidades", "value": "localidades", "selected": false},
+          {"text": "pib", "value": "pib", "selected": false},
+          {"text": "populacao", "value": "populacao", "selected": false},
+          {"text": "alfabetizacao", "value": "alfabetizacao", "selected": false},
+          {"text": "geometrias", "value": "geometrias", "selected": false}
+        ],
+        "hide": 0
+      },
+      {
+        "name": "status",
+        "label": "Status",
+        "type": "custom",
+        "multi": true,
+        "includeAll": true,
+        "query": "success,failed,partial",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [
+          {"text": "All", "value": "$__all", "selected": true},
+          {"text": "success", "value": "success", "selected": false},
+          {"text": "failed", "value": "failed", "selected": false},
+          {"text": "partial", "value": "partial", "selected": false}
+        ],
+        "hide": 0
+      },
+      {
+        "name": "periodo",
+        "label": "Período",
+        "type": "custom",
+        "multi": false,
+        "includeAll": false,
+        "query": "7,30,90,180,365",
+        "current": {
+          "text": "Último mês",
+          "value": "30",
+          "selected": true
+        },
+        "options": [
+          {"text": "Última semana", "value": "7", "selected": false},
+          {"text": "Último mês", "value": "30", "selected": true},
+          {"text": "Últimos 3 meses", "value": "90", "selected": false},
+          {"text": "Últimos 6 meses", "value": "180", "selected": false},
+          {"text": "Último ano", "value": "365", "selected": false}
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 101,
+      "title": "Volume de Dados",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#b0703c",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "#b0703c", "value": null}]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+      "id": 102,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Registros Bronze",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) FROM bronze.raw_municipio_geometries",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#8b97a6",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "#8b97a6", "value": null}]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+      "id": 103,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Municípios Silver",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) FROM silver.municipio_geometries WHERE is_valid = true",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#c8a14a",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "#c8a14a", "value": null}]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+      "id": 104,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Municípios Gold",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) FROM gold.dim_municipio_geo WHERE centroid_lon IS NOT NULL",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 1},
+              {"color": "#1f9d62", "value": 5}
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+      "id": 105,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Ingestões nos Últimos $periodo dias",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) FROM bronze.ingestion_log\nWHERE ingested_at >= NOW() - ($periodo || ' days')::interval\n  AND (('$dataset' = 'All') OR dataset_name IN ($dataset))\n  AND (('$status' = 'All') OR status IN ($status))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 80},
+              {"color": "#1f9d62", "value": 95}
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 1},
+      "id": 106,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Taxa de Sucesso (%)",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(\n  100.0 * SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0),\n  1\n)\nFROM bronze.ingestion_log\nWHERE ingested_at >= NOW() - ($periodo || ' days')::interval\n  AND (('$dataset' = 'All') OR dataset_name IN ($dataset))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#1f9d62", "value": null},
+              {"color": "#e0a12b", "value": 1},
+              {"color": "#d83a2e", "value": 50}
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 1},
+      "id": 107,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Geometrias Inválidas",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) FROM silver.municipio_geometries WHERE is_valid = false",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 108,
+      "title": "Log de Ingestões",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {
+            "align": "auto",
+            "cellOptions": {"type": "auto"},
+            "filterable": true,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Status"},
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {"type": "color-background"}
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "success": {
+                        "color": "#1f9d62",
+                        "index": 0,
+                        "text": "✓ Sucesso"
+                      }
+                    },
+                    "type": "value"
+                  },
+                  {
+                    "options": {
+                      "failed": {
+                        "color": "#d83a2e",
+                        "index": 1,
+                        "text": "✗ Falha"
+                      }
+                    },
+                    "type": "value"
+                  },
+                  {
+                    "options": {
+                      "partial": {
+                        "color": "#e0a12b",
+                        "index": 2,
+                        "text": "⚠ Parcial"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Data/Hora"},
+            "properties": [
+              {"id": "custom.width", "value": 150}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Dataset"},
+            "properties": [
+              {"id": "custom.width", "value": 130}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Duração (s)"},
+            "properties": [
+              {"id": "custom.width", "value": 110},
+              {"id": "custom.align", "value": "right"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Registros"},
+            "properties": [
+              {"id": "custom.align", "value": "right"}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 6},
+      "id": 109,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [{"displayName": "Data/Hora", "desc": true}]
+      },
+      "title": "Histórico de Ingestões",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  TO_CHAR(ingested_at, 'DD/MM/YYYY HH24:MI') AS \"Data/Hora\",\n  dataset_name AS \"Dataset\",\n  records_count AS \"Registros\",\n  ROUND(duration_seconds::numeric, 1) AS \"Duração (s)\",\n  status AS \"Status\",\n  COALESCE(error_message, '—') AS \"Erro\"\nFROM bronze.ingestion_log\nWHERE ingested_at >= NOW() - ($periodo || ' days')::interval\n  AND (('$dataset' = 'All') OR dataset_name IN ($dataset))\n  AND (('$status' = 'All') OR status IN ($status))\nORDER BY ingested_at DESC\nLIMIT 50",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 16},
+      "id": 110,
+      "title": "Volume ao Longo do Tempo",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Registros",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {"type": "linear"},
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {"group": "A", "mode": "normal"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 16, "x": 0, "y": 17},
+      "id": 111,
+      "options": {
+        "legend": {
+          "calcs": ["sum"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "title": "Registros Ingeridos por Dia",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  DATE_TRUNC('day', ingested_at) AS time,\n  dataset_name AS metric,\n  SUM(records_count) AS value\nFROM bronze.ingestion_log\nWHERE ingested_at >= NOW() - ($periodo || ' days')::interval\n  AND (('$dataset' = 'All') OR dataset_name IN ($dataset))\n  AND (('$status' = 'All') OR status IN ($status))\nGROUP BY DATE_TRUNC('day', ingested_at), dataset_name\nORDER BY time, dataset_name",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 17},
+      "id": 112,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": {}
+      },
+      "title": "Registros por Dataset",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT dataset_name AS metric, SUM(records_count) AS value\nFROM bronze.ingestion_log\nWHERE ingested_at >= NOW() - ($periodo || ' days')::interval\n  AND (('$dataset' = 'All') OR dataset_name IN ($dataset))\n  AND (('$status' = 'All') OR status IN ($status))\nGROUP BY dataset_name\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25},
+      "id": 113,
+      "title": "Qualidade Geoespacial",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "#d83a2e", "value": null},
+              {"color": "#e0a12b", "value": 90},
+              {"color": "#1f9d62", "value": 99}
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 26},
+      "id": 114,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "title": "Cobertura Geográfica (%)",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(\n  100.0 * COUNT(CASE WHEN centroid_lon IS NOT NULL THEN 1 END) / NULLIF(COUNT(*), 0),\n  1\n)\nFROM gold.dim_municipio_geo",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "green", "value": null}]
+          },
+          "unit": "km2"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 6, "w": 10, "x": 6, "y": 26},
+      "id": 115,
+      "options": {
+        "displayMode": "lcd",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "text": {}
+      },
+      "title": "Área por Região (km²)",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT regiao_nome AS metric, ROUND(SUM(area_km2)::numeric, 0) AS value\nFROM gold.dim_municipio_geo\nWHERE area_km2 IS NOT NULL\nGROUP BY regiao_nome\nORDER BY value DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {
+            "align": "auto",
+            "cellOptions": {"type": "auto"},
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "#d83a2e", "value": null}]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Cód."},
+            "properties": [{"id": "custom.width", "value": 70}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "UF"},
+            "properties": [{"id": "custom.width", "value": 50}]
+          }
+        ]
+      },
+      "gridPos": {"h": 6, "w": 8, "x": 16, "y": 26},
+      "id": 116,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": ["sum"],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "title": "Geometrias com Problemas",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "ibge_dw_postgres"},
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  municipio_codigo AS \"Cód.\",\n  LEFT(municipio_nome, 25) AS \"Município\",\n  uf_sigla AS \"UF\",\n  COALESCE(validation_error, 'Área=0') AS \"Problema\"\nFROM silver.municipio_geometries\nWHERE NOT is_valid OR area_km2 = 0 OR area_km2 IS NULL\nORDER BY municipio_codigo\nLIMIT 20",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

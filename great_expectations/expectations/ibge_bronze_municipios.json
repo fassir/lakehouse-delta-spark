@@ -1,0 +1,161 @@
+{
+  "expectation_suite_name": "ibge_bronze_municipios",
+  "data_asset_type": null,
+  "expectations": [
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_id"},
+      "meta": {"notes": "Coluna obrigatória — código IBGE do município"}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "municipio_nome"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "uf_sigla"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "regiao_sigla"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "ingested_at"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "source_api"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_to_exist",
+      "kwargs": {"column": "batch_id"},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_id", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "municipio_nome", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "uf_sigla", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "regiao_sigla", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "ingested_at", "mostly": 1.0},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {"column": "municipio_id", "mostly": 1.0},
+      "meta": {"notes": "Cada município deve aparecer apenas uma vez"}
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 5000,
+        "max_value": 6000
+      },
+      "meta": {
+        "notes": "Brasil possui 5.570 municípios (IBGE 2022). Margem para variações na API."
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "regiao_sigla",
+        "value_set": ["N", "NE", "CO", "SE", "S"],
+        "mostly": 1.0
+      },
+      "meta": {"notes": "5 regiões geográficas do Brasil"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "uf_sigla",
+        "regex": "^[A-Z]{2}$",
+        "mostly": 1.0
+      },
+      "meta": {"notes": "Sigla da UF com 2 letras maiúsculas"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "uf_sigla",
+        "value_set": [
+          "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO",
+          "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR",
+          "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"
+        ],
+        "mostly": 1.0
+      },
+      "meta": {"notes": "27 Unidades Federativas do Brasil"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "kwargs": {
+        "column": "municipio_id",
+        "regex": "^\\d{7}$",
+        "mostly": 1.0
+      },
+      "meta": {"notes": "Código IBGE do município: 7 dígitos numéricos"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "microrregiao_id", "mostly": 0.99},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "mesorregiao_id", "mostly": 0.99},
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_value_lengths_to_be_between",
+      "kwargs": {
+        "column": "municipio_nome",
+        "min_value": 2,
+        "max_value": 80,
+        "mostly": 1.0
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "municipio_id",
+        "type_": "StringType"
+      },
+      "meta": {}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {"column": "batch_id", "mostly": 1.0},
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.19",
+    "notes": {
+      "format": "markdown",
+      "content": "Suite de qualidade para a tabela bronze de municípios IBGE (localidades). Valida schema, unicidade, nulos e domínios de UF/Região."
+    }
+  }
+}

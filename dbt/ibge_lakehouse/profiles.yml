@@ -1,0 +1,32 @@
+ibge_lakehouse:
+  target: dev
+
+  outputs:
+
+    # ── Development profile ──────────────────────────────────────
+    dev:
+      type: postgres
+      host:     "{{ env_var('DW_HOST', 'localhost') }}"
+      port:     "{{ env_var('DW_PORT', '5432') | int }}"
+      dbname:   "{{ env_var('DW_DB', 'ibge_dw') }}"
+      user:     "{{ env_var('DW_USER', 'dw_user') }}"
+      password: "{{ env_var('DW_PASSWORD', 'dw_pass') }}"
+      schema:   bronze
+      threads:  4
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: "bronze,silver,gold"
+
+    # ── Production profile ───────────────────────────────────────
+    prod:
+      type: postgres
+      host:     "{{ env_var('DW_HOST') }}"
+      port:     "{{ env_var('DW_PORT', '5432') | int }}"
+      dbname:   "{{ env_var('DW_DB') }}"
+      user:     "{{ env_var('DW_USER') }}"
+      password: "{{ env_var('DW_PASSWORD') }}"
+      schema:   bronze
+      threads:  8
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: "bronze,silver,gold"
